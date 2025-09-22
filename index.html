@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>bunchiro(仮) v1 Local</title>
+
+  <!-- favicon 404回避 -->
+  <link rel="icon" href="data:," />
+
+  <!-- スタイルは app/ 配下 -->
+  <link rel="stylesheet" href="./app/styles.css" />
+</head>
+<body>
+  <header>
+    <h1>bunchiro(仮) v1 Local</h1>
+  </header>
+
+  <!-- 通知（進行系。10s表示はJS側制御） -->
+  <div id="notice" class="notice" aria-live="polite"></div>
+
+  <!-- ========== タイトル画面 ========== -->
+  <main id="screen-title" class="screen active" aria-label="タイトル画面">
+    <section class="panel">
+      <h2>入室 / 新規作成</h2>
+
+      <div class="field">
+        <label for="name">ニックネーム</label>
+        <input id="name" type="text" maxlength="20" autocomplete="off" />
+      </div>
+
+      <div class="field">
+        <label for="room">ルームコード</label>
+        <input id="room" type="text" maxlength="8" autocomplete="off" />
+      </div>
+
+      <div class="actions buttons">
+        <button id="btn-new"  type="button">新規作成</button>
+        <button id="btn-join" type="button">入室</button>
+      </div>
+
+      <p id="msg-title" class="msg error" aria-live="assertive"></p>
+    </section>
+  </main>
+
+  <!-- ========== ロビー画面 ========== -->
+  <main id="screen-lobby" class="screen" aria-label="ロビー画面">
+    <section class="panel">
+      <h2>ロビー</h2>
+
+      <div class="info">
+        <div>部屋: <span id="lbl-room">----</span></div>
+        <div>あなた: <span id="lbl-me">----</span></div>
+      </div>
+
+      <!-- 募集締切（ホストのみ操作） -->
+      <div class="lobby-controls">
+        <label class="toggle">
+          <input id="ui-locked" type="checkbox" />
+          <span>募集締切</span>
+        </label>
+        <span id="locked-status" class="hint"></span>
+      </div>
+
+      <!-- 設定サマリ -->
+      <section class="summary">
+        <h3>設定サマリ</h3>
+        <div class="summary-grid">
+          <div>初期チップ</div><div><span id="sum-chipsInit">-</span></div>
+          <div>ベット上限</div><div><span id="sum-betMax">-</span></div>
+          <div>セット数</div><div><span id="sum-setCount">-</span></div>
+          <div>カード機能</div><div><span id="sum-cardsOn">-</span></div>
+          <div>配布枚数/人</div><div><span id="sum-dealPerPlayer">-</span></div>
+          <div>デッキ構成: 振り直し+1</div><div><span id="sum-deck-rerollPlus">-</span></div>
+          <div>デッキ構成: シゴロ賽(赤)</div><div><span id="sum-deck-sugoro">-</span></div>
+          <div>デッキ構成: ヒフミ賽(青)</div><div><span id="sum-deck-hifumi">-</span></div>
+          <div>デッキ構成: ダミー</div><div><span id="sum-deck-dummy">-</span></div>
+        </div>
+      </section>
+
+      <h3>メンバー</h3>
+      <ul id="member-list" class="members"></ul>
+
+      <div class="actions buttons">
+        <button id="btn-start"   type="button" disabled>開始</button>
+        <button id="btn-setting" type="button" disabled>設定</button>
+        <button id="btn-leave"   type="button">退室</button>
+      </div>
+
+      <p id="msg-lobby" class="msg error" aria-live="assertive"></p>
+    </section>
+  </main>
+
+  <!-- ========== 設定モーダル（ホスト専用） ========== -->
+  <div id="modal-overlay" class="modal-overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <header class="modal-header">
+        <h3 id="modal-title">ロビー設定</h3>
+      </header>
+      <div class="modal-body">
+        <div class="form-grid">
+          <label for="opt-chipsInit">初期チップ（10–100）</label>
+          <input id="opt-chipsInit" type="number" min="10" max="100" step="1" />
+
+          <label for="opt-betMax">ベット上限（1–20）</label>
+          <input id="opt-betMax" type="number" min="1" max="20" step="1" />
+
+          <label for="opt-setCount">セット数（1–20）</label>
+          <input id="opt-setCount" type="number" min="1" max="20" step="1" />
+
+          <label for="opt-cardsOn">カード機能</label>
+          <span>
+            <input id="opt-cardsOn" type="checkbox" />
+            <label for="opt-cardsOn" class="inline">ON/OFF</label>
+          </span>
+
+          <label for="opt-dealPerPlayer">配布枚数/人（1–10）</label>
+          <input id="opt-dealPerPlayer" type="number" min="1" max="10" step="1" />
+        </div>
+
+        <hr />
+
+        <h4>デッキ構成</h4>
+        <div class="form-grid">
+          <label for="opt-deck-rerollPlus">振り直し+1</label>
+          <input id="opt-deck-rerollPlus" type="number" min="0" max="999" step="1" />
+
+          <label for="opt-deck-sugoro">シゴロ賽（赤）</label>
+          <input id="opt-deck-sugoro" type="number" min="0" max="999" step="1" />
+
+          <label for="opt-deck-hifumi">ヒフミ賽（青）</label>
+          <input id="opt-deck-hifumi" type="number" min="0" max="999" step="1" />
+
+          <label for="opt-deck-dummy">ダミー</label>
+          <input id="opt-deck-dummy" type="number" min="0" max="999" step="1" />
+        </div>
+
+        <p id="err-settings" class="msg error" aria-live="assertive"></p>
+      </div>
+      <footer class="modal-footer">
+        <button id="btn-settings-save"   type="button">保存</button>
+        <button id="btn-settings-cancel" type="button">キャンセル</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- アプリ本体：app/main.js を確実に読む -->
+  <script type="module" src="./app/main.js"></script>
+</body>
+</html>
